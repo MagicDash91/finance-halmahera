@@ -1,0 +1,3 @@
+invoice_no,student_code,student_name,parent_name,family_code,outlet,program,period,amount,due_date
+INV-2612-009,HMS-PRA-009,Gilang Ramadhan,Sri Wahyuni,F008,Puri Anjasmoro,Guitar,2026-12,400000,10/12/2026
+INV-2612-010,HMS-BYM-010,Putri Ayu,Hadi Santoso,F009,Banyumanik,Electone,2026-12,550000,10/12/2026

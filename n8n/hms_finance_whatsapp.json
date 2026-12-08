@@ -1,0 +1,57 @@
+{
+  "name": "HMS Finance - WhatsApp staf -> Agent Finance",
+  "nodes": [
+    {
+      "parameters": { "httpMethod": "POST", "path": "hms-finance-wa", "responseMode": "onReceived" },
+      "name": "Webhook WAHA (message)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "conditions": { "string": [{ "value1": "={{$json.body.payload.fromMe}}", "operation": "notEqual", "value2": "true" }] }
+      },
+      "name": "Abaikan pesan sendiri",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.HMS_FINANCE_URL}}/api/automation/wa-inbound",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "X-Api-Key", "value": "={{$env.HMS_FINANCE_KEY}}" }] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"phone\": \"{{$json.body.payload.from.split('@')[0]}}\", \"text\": {{JSON.stringify($json.body.payload.body)}} }",
+        "options": { "timeout": 120000 }
+      },
+      "name": "Tanya Agent Finance",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.WAHA_URL}}/api/sendText",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "X-Api-Key", "value": "={{$env.WAHA_API_KEY}}" }] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"session\": \"default\", \"chatId\": \"{{$('Webhook WAHA (message)').item.json.body.payload.from}}\", \"text\": {{JSON.stringify($json.reply)}} }"
+      },
+      "name": "Balas di WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, 0]
+    }
+  ],
+  "connections": {
+    "Webhook WAHA (message)": { "main": [[{ "node": "Abaikan pesan sendiri", "type": "main", "index": 0 }]] },
+    "Abaikan pesan sendiri": { "main": [[{ "node": "Tanya Agent Finance", "type": "main", "index": 0 }]] },
+    "Tanya Agent Finance": { "main": [[{ "node": "Balas di WhatsApp", "type": "main", "index": 0 }]] }
+  }
+}

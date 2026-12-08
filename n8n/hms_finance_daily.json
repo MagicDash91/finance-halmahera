@@ -1,0 +1,71 @@
+{
+  "name": "HMS Finance - harian (07:00): matching, outbox Calendar, pengingat bayar",
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [{ "field": "cronExpression", "expression": "0 7 * * *" }] } },
+      "name": "Setiap 07:00 WIB",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.HMS_FINANCE_URL}}/api/automation/daily",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "X-Api-Key", "value": "={{$env.HMS_FINANCE_KEY}}" }] },
+        "options": { "retry": { "maxTries": 3 } }
+      },
+      "name": "Jalankan job harian",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.HMS_FINANCE_URL}}/api/automation/due-reminders",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "X-Api-Key", "value": "={{$env.HMS_FINANCE_KEY}}" }] }
+      },
+      "name": "Ambil pengingat H-7/H-3/H-1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.WAHA_URL}}/api/sendText",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "X-Api-Key", "value": "={{$env.WAHA_API_KEY}}" }] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"session\": \"default\", \"chatId\": \"{{$env.FINANCE_GROUP_CHAT_ID}}\", \"text\": \"PIC {{$json.pic}}\\n{{$json.text}}\" }"
+      },
+      "name": "Kirim ke grup WA Finance",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 0]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.HMS_FINANCE_URL}}/api/automation/notifications",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "X-Api-Key", "value": "={{$env.HMS_FINANCE_KEY}}" }] }
+      },
+      "name": "Notifikasi promo & eskalasi",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 200]
+    }
+  ],
+  "connections": {
+    "Setiap 07:00 WIB": { "main": [[{ "node": "Jalankan job harian", "type": "main", "index": 0 }]] },
+    "Jalankan job harian": { "main": [[
+      { "node": "Ambil pengingat H-7/H-3/H-1", "type": "main", "index": 0 },
+      { "node": "Notifikasi promo & eskalasi", "type": "main", "index": 0 }
+    ]] },
+    "Ambil pengingat H-7/H-3/H-1": { "main": [[{ "node": "Kirim ke grup WA Finance", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "timezone": "Asia/Jakarta" }
+}
