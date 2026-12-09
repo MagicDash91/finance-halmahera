@@ -18,8 +18,10 @@ const NAV: [string, [string, string][]][] = [
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id">
-      <body>
+    // suppressHydrationWarning: browser extensions (e.g. Grammarly) inject attributes into <html>/<body>
+    // before React hydrates. This only silences attribute mismatches on these two tags, not their children.
+    <html lang="id" suppressHydrationWarning>
+      <body suppressHydrationWarning>
         <aside className="side">
           <Link href="/" className="brand"><span className="mark">H</span><span>HMS Finance<small>Agent · v0.1</small></span></Link>
           {NAV.map(([group, links]) => (

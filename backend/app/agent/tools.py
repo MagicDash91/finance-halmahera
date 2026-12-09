@@ -39,7 +39,8 @@ def _j(obj) -> str:
 
 def _exp_row(e: Expense) -> dict:
     return {"ref": e.ref_id, "title": e.title, "category": e.category, "vendor": e.vendor.name if e.vendor else None,
-            "invoice_no": e.invoice_no, "amount": rupiah(e.amount), "due_date": e.due_date,
+            "invoice_no": e.invoice_no, "item": e.item_name, "qty": e.qty, "unit_price": rupiah(e.unit_price),
+            "amount": rupiah(e.amount), "due_date": e.due_date,
             "scheduled_date": e.scheduled_date, "status": e.status, "paid_at": e.paid_at, "pic": e.pic}
 
 
